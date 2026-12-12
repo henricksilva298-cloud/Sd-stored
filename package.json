@@ -1,0 +1,30 @@
+{
+  "name": "sd-stored",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sistema de gest\u00e3o comercial SD STORED (Next.js + Supabase)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.0",
+    "@tanstack/react-query": "5.100.10",
+    "lucide-react": "1.91.0",
+    "next": "15.5.29",
+    "react": "19.2.5",
+    "react-dom": "19.2.5",
+    "recharts": "2.15.3",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "20.14.0",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.6.3"
+  }
+}
