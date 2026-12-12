@@ -4,7 +4,7 @@ Aplicação standalone em Next.js + Supabase para a loja SD STORED.
 
 ## Configuração
 
-1. Execute `../sd-stored-supabase-schema.sql` no SQL Editor do projeto Supabase `sd-stored`.
+1. Execute `supabase-schema.sql` (neste repositório) ou `~/workspace/sd-stored-supabase-schema.sql` no SQL Editor do projeto Supabase `sd-stored`.
 2. Configure na Vercel (Production, Preview e Development, conforme necessário):
    - `SUPABASE_URL`
    - `SUPABASE_SERVICE_ROLE_KEY` (somente no servidor; nunca exponha no cliente)

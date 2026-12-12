@@ -414,7 +414,8 @@ on conflict (id) do update set public = false;
 drop policy if exists sd_stored_files_sem_acesso_publico on storage.objects;
 create policy sd_stored_files_sem_acesso_publico
   on storage.objects for all to anon, authenticated
-  using (false) with check (false);
+  using (bucket_id = 'sd-stored-files' and false)
+  with check (bucket_id = 'sd-stored-files' and false);
 
 -- RLS: negar acesso direto pela chave pública; só o servidor (service role) acessa.
 alter table public.users enable row level security;
