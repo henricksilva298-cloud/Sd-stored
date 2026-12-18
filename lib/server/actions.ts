@@ -164,38 +164,42 @@ const handlers: Record<string, (args: Args) => Promise<unknown>> = {
   async dashboard(args) {
     const month = monthStr(args.month);
     const today = new Date().toISOString().slice(0, 10);
-    const totals = await get(sql`
-      select
-        (select coalesce(sum(amount_cents),0) from public.sd_basico_sales
-          where to_char(sale_date,'YYYY-MM') = ${month}) as revenue,
-        (select coalesce(sum(amount_cents),0) from public.sd_basico_expenses
-          where to_char(expense_date,'YYYY-MM') = ${month}) as expenses,
-        (select coalesce(sum(amount_cents - paid_cents),0) from public.sd_basico_sales
-          where payment_method = 'fiado' and paid_cents < amount_cents) as receivable,
-        (select coalesce(sum(amount_cents),0) from public.sd_basico_sales
-          where sale_date = ${today}::date) as today_sales`);
-    const series = await all(sql`
-      select to_char(m, 'YYYY-MM') as month,
-        (select coalesce(sum(amount_cents),0) from public.sd_basico_sales
-          where to_char(sale_date,'YYYY-MM') = to_char(m,'YYYY-MM')) as revenue,
-        (select coalesce(sum(amount_cents),0) from public.sd_basico_expenses
-          where to_char(expense_date,'YYYY-MM') = to_char(m,'YYYY-MM')) as expenses
-      from generate_series(
-        ((${month} || '-01')::date - interval '5 months'),
-        (${month} || '-01')::date, interval '1 month') as m
-      order by m`);
-    return {
-      month,
-      revenueCents: num(totals ?? {}, "revenue"),
-      expensesCents: num(totals ?? {}, "expenses"),
-      receivableCents: num(totals ?? {}, "receivable"),
-      todaySalesCents: num(totals ?? {}, "today_sales"),
-      series: series.map((r) => ({
-        month: String(r.month),
-        revenueCents: num(r, "revenue"),
-        expensesCents: num(r, "expenses"),
-      })),
+    const salesRows = await all(sql`select sale_date, amount_cents, paid_cents, payment_method
+      from public.sd_basico_sales order by sale_date`);
+    const expenseRows = await all(sql`select expense_date, amount_cents
+      from public.sd_basico_expenses order by expense_date`);
+    const monthOf = (v: unknown) => String(v ?? "").slice(0, 7);
+    const dayOf = (v: unknown) => String(v ?? "").slice(0, 10);
+    let revenueCents = 0, expensesCents = 0, receivableCents = 0, todaySalesCents = 0;
+    const byMonth = new Map<string, { revenueCents: number; expensesCents: number }>();
+    const bucket = (m: string) => {
+      if (!byMonth.has(m)) byMonth.set(m, { revenueCents: 0, expensesCents: 0 });
+      return byMonth.get(m)!;
     };
+    for (const r of salesRows) {
+      const amount = num(r, "amount_cents");
+      const m = monthOf(r.sale_date);
+      if (m === month) revenueCents += amount;
+      if (dayOf(r.sale_date) === today) todaySalesCents += amount;
+      if (String(r.payment_method) === "fiado") {
+        receivableCents += Math.max(0, amount - num(r, "paid_cents"));
+      }
+      bucket(m).revenueCents += amount;
+    }
+    for (const r of expenseRows) {
+      const amount = num(r, "amount_cents");
+      const m = monthOf(r.expense_date);
+      if (m === month) expensesCents += amount;
+      bucket(m).expensesCents += amount;
+    }
+    const [y, mo] = month.split("-").map(Number);
+    const series = Array.from({ length: 6 }, (_, i) => {
+      const d = new Date(Date.UTC(y, mo - 1 - (5 - i), 1));
+      const key = d.toISOString().slice(0, 7);
+      const b = byMonth.get(key) ?? { revenueCents: 0, expensesCents: 0 };
+      return { month: key, revenueCents: b.revenueCents, expensesCents: b.expensesCents };
+    });
+    return { month, revenueCents, expensesCents, receivableCents, todaySalesCents, series };
   },
 
   async listSales(args) {
