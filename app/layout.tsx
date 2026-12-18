@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import { logoUrl } from "../lib/assets";
 
 export const metadata = {
-  title: "SD STORED — Gestão da Loja",
-  description: "Sistema de gestão comercial da SD STORED.",
+  title: "SD STORED — Controle da Loja",
+  description: "Sistema básico da SD STORED: vendas, despesas, fiado, estoque e controle do mês.",
   icons: { icon: logoUrl },
 };
 

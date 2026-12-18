@@ -1,17 +1,20 @@
-# SD STORED — Sistema de Gestão
+# SD STORED Básico
 
-Aplicação standalone em Next.js + Supabase para a loja SD STORED.
+Versão básica e simples do sistema da SD STORED: vendas, despesas, fiado
+(cobranças e clientes), estoque com foto e controle do mês.
+Next.js + Supabase (mesmo projeto do sistema completo, tabelas `sd_basico_*`).
 
-## Configuração
+## Publicação (Vercel)
+- Projeto existente: `sd-stored` (https://sd-stored.vercel.app)
+- Variáveis já configuradas: `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`
+- As tabelas são criadas sozinhas na primeira chamada (idempotente, via
+  função `public.sd_sql` já existente). `supabase-schema.sql` é o registro
+  do schema, para rodar manualmente no SQL Editor se preferir.
+- Começa zerado, sem dados fictícios. Login único da loja (e-mail e senha
+  definidos pelo Karlos; a senha fica só como hash no servidor).
 
-1. Execute `supabase-schema.sql` (neste repositório) ou `~/workspace/sd-stored-supabase-schema.sql` no SQL Editor do projeto Supabase `sd-stored`.
-2. Configure na Vercel (Production, Preview e Development, conforme necessário):
-   - `SUPABASE_URL`
-   - `SUPABASE_SERVICE_ROLE_KEY` (somente no servidor; nunca exponha no cliente)
-   - `CRON_SECRET` (recomendado para o backup automático diário)
-   - Opcional para e-mail automático de recuperação: `RESEND_API_KEY` e `RECOVERY_FROM_EMAIL`
-3. Faça o deploy. No primeiro acesso, use **Primeiro acesso do administrador** com `Sd@gmail.com` para criar a senha; em seguida o termo de uso aparece uma única vez.
-
-Sem provedor de e-mail configurado, o código de recuperação continua sendo gerado e exibido uma única vez em Configurações, com botão para enviar manualmente para `Henricksilva298@gmail.com`.
-
-Fotos de produtos, comprovantes de despesas e backups ficam no bucket privado `sd-stored-files` do Supabase Storage, acessado somente pelo servidor com URLs assinadas temporárias.
+## Desenvolvimento
+```bash
+npm install
+npm run dev
+```
